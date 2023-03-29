@@ -331,7 +331,13 @@ def yaml_hammer():
 
     return render_template('view.html', name = json.dumps(ydata))
 
+@app.route("/yaml_upload", methods = ['POST'])
+def yaml_upload():
+    if request.method == "POST":
+        f = request.files['yaml_file']
+        ydata = yaml.load(f)
 
+    return render_template('view.html', name = json.dumps(ydata))
 
 if __name__ == "__main__":
     http_server = HTTPServer(WSGIContainer(app))
