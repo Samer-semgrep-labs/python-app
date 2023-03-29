@@ -187,6 +187,7 @@ def login():
             resp.headers['Authorization'] = "{0}".format(auth_token)
             resp.status_code = 200
             resp.mimetype = 'application/json'
+            auth_token = jwt.encode({'user': username, 'exp': get_exp_date(), 'nbf': datetime.datetime.utcnow(), 'iss': 'we45', 'iat': datetime.datetime.utcnow()}, app.config['SECRET_KEY_HMAC'], algorithm='HS256')
             return resp
         else:
             return jsonify({'Error': 'No User here...'}),404
