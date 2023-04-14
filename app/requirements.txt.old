@@ -1,0 +1,28 @@
+backports-abc==0.5
+certifi==2017.4.17
+chardet==3.0.4
+click==6.7
+pipenv install Faker==0.7.17
+pipenv install Flask==0.12.2
+pipenv install Flask-SQLAlchemy==2.2
+pipenv install gevent==1.2.2
+pipenv install greenlet==0.4.12
+pipenv install grequests==0.3.0
+pipenv install idna==2.5
+pipenv install ipaddress==1.0.18
+pipenv install itsdangerous==0.24
+pipenv install Jinja2==2.9.6
+pipenv install lxml==4.2.1
+pipenv install MarkupSafe==1.0
+pipenv install MySQL-python==1.2.5
+pipenv install PyJWT==1.5.2
+pipenv install python-dateutil==2.6.0
+pipenv install python-docx==0.8.5
+pipenv install PyYAML==3.12
+pipenv install requests==2.18.1
+pipenv install singledispatch==3.4.0.3
+pipenv install six==1.10.0
+pipenv install SQLAlchemy==1.1.11
+pipenv install tornado==4.5.1
+pipenv install urllib3==1.21.1
+pipenv install Werkzeug==0.14.1
