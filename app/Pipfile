@@ -35,7 +35,5 @@ pycrypto = "<=2.6.1"
 django = "==4.0"
 lxml = "<4.9.1"
 
-[dev-packages]
-
 [requires]
 python_version = "3.11"
