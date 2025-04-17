@@ -1,11 +1,11 @@
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_core.output_parsers import StrOutputParser
+from langchain.llms import OpenAI
+from langchain.prompts import ChatMessagePromptTemplate
 
-x = HumanMessage(content="Hello, world!")
-y = SystemMessage(content="You are a helpful assistant.")
+x = ChatMessagePromptTemplate.from_template("Hello, world!")
+y = ChatMessagePromptTemplate.from_template("You are a helpful assistant.")
 
-parser = StrOutputParser()
+llm = OpenAI(model="gpt-3.5-turbo")
 
-chain = x | y | parser
+chain = x | y | llm
 
 print(chain.invoke("Hello, world!"))
