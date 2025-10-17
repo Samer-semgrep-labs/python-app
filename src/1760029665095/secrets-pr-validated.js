@@ -2,7 +2,7 @@
 const fetch = require('node-fetch');
 
 const SEMGREP_BASE_URL = 'https://semgrep.dev/api/'
-const SEMGREP_APP_TOKEN = 'a5ce006ad4f8d5b84f16ea1d3bd0983d8bfc83d1450269eff32b521a745f7c4a'
+const SEMGREP_APP_TOKEN = process.env.SEMGREP_APP_TOKEN;
 
 // Function to fetch scan results from Semgrep API
 async function getSemgrepScanResults(apiUrl, apiToken) {
