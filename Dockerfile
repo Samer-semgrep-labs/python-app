@@ -12,4 +12,4 @@ EXPOSE 5050
 
 ENTRYPOINT ["python"]
 
-CMD ["app.py"]
+CMD ["app.py"]. 
