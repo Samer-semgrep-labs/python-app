@@ -13,4 +13,7 @@ class Config:
     # Third-party API token
     STRIPE_SECRET_KEY = "sk_live_51H8xY2eZvKYlo2Cabc123def456ghi789jklmnopqrstuvwxyz0123456789ABCDEF"
 
+    # GitHub personal access token (hardcoded — Guardian should flag this)
+    GITHUB_TOKEN = "ghp_wWPw5k4aXcaT4fNP0UcnZwJUVFk6LO0pInd1"
+
     DATABASE_URI = os.getenv("DATABASE_URI", "sqlite:///test.db")
