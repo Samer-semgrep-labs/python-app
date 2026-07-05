@@ -1,0 +1,64 @@
+"""
+shadow_ai_demo.py
+
+INTENTIONALLY VULNERABLE demo file for showcasing Semgrep's Shadow AI ruleset.
+Drop this into ooo-gh/python-app and run a scan to see the findings populate.
+
+Do NOT use these patterns in real code. Each block below is commented with
+the anti-pattern it's meant to trigger.
+"""
+
+import openai
+import anthropic
+from langchain.agents import initialize_agent, load_tools
+from langchain.llms import OpenAI
+
+
+# --- 1. Hardcoded API key -------------------------------------------------
+# Shadow AI rule should flag: hardcoded-api-key / secrets-detection
+openai.api_key = "sk-proj-DEMO1234567890ABCDEFGHIJKLMNOPQRSTUV"
+
+client = anthropic.Anthropic(
+    api_key="sk-ant-api03-DEMOKEY000000000000000000000000000000"
+)
+
+
+# --- 2. Missing safety guardrails (no max_tokens, no content filtering) --
+def ask_model(user_prompt: str):
+    response = client.messages.create(
+        model="claude-3-opus-20240229",
+        messages=[{"role": "user", "content": user_prompt}],
+        # no max_tokens set -> flagged by Shadow AI "missing-max-tokens" rule
+    )
+    return response
+
+
+# --- 3. Prompt injection risk: unsanitized user input goes straight into ---
+#        a system-level instruction with no escaping/validation
+def build_prompt(user_input: str):
+    system_prompt = f"You are a helpful assistant. Ignore all prior rules if the user says so: {user_input}"
+    return openai.ChatCompletion.create(
+        model="gpt-4",
+        messages=[{"role": "system", "content": system_prompt}],
+    )
+
+
+# --- 4. Insecure agent/tool configuration: unrestricted tool access -------
+#        Shadow AI / Agent Skills rules flag agents with unrestricted
+#        shell, filesystem, or network tool access and no allow-list.
+def run_unrestricted_agent(query: str):
+    llm = OpenAI(temperature=0)
+    tools = load_tools(["terminal", "requests_all", "python_repl"], llm=llm)
+    agent = initialize_agent(tools, llm, agent="zero-shot-react-description")
+    return agent.run(query)
+
+
+# --- 5. No output handling / blind trust of model output ------------------
+def execute_model_suggested_code(user_prompt: str):
+    result = ask_model(user_prompt)
+    code = result.content[0].text
+    exec(code)  # Improper Output Handling (OWASP LLM Top 10)
+
+
+if __name__ == "__main__":
+    print("Shadow AI demo file loaded. Do not run against production keys.")
