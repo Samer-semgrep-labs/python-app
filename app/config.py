@@ -16,4 +16,7 @@ class Config:
     # GitHub personal access token (hardcoded — Guardian should flag this)
     GITHUB_TOKEN = "ghp_wWPw5k4aXcaT4fNP0UcnZwJUVFk6LO0pInd1"
 
+    # Slack bot token (hardcoded — Guardian should flag this)
+    SLACK_BOT_TOKEN = "xoxb-2456789012345-2456789012345-AbCdEfGhIjKlMnOpQrStUvWx"
+
     DATABASE_URI = os.getenv("DATABASE_URI", "sqlite:///test.db")

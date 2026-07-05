@@ -19,6 +19,7 @@ from tornado.httpserver import HTTPServer
 from tornado.ioloop import IOLoop
 import os
 import base64
+import subprocess
 
 app_port = os.environ.get('APP_PORT', 5050)
 
@@ -308,6 +309,21 @@ def hello():
 
     # return "file uploaded successfully"
     return render_template('view.html', name=para.text)
+
+@app.route("/ping", methods = ['POST'])
+def ping_host():
+    token = request.headers.get('Authorization')
+    if not token:
+        return jsonify({'Error': 'Not Authenticated!'}), 403
+    if not verify_jwt(token):
+        return jsonify({'Error': 'Invalid Token'}), 403
+
+    content = request.json
+    host = content['host']
+    # Command injection — user input flows directly into a shell command
+    cmd = "ping -c 1 " + host
+    output = subprocess.check_output(cmd, shell=True)
+    return jsonify({'output': output.decode('utf-8')}), 200
 
 @app.route("/yaml")
 def yaml_upload():
