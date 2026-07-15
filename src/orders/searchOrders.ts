@@ -5,8 +5,9 @@ function getCriteria(reqQuery: any): string {
 }
 
 function fetchOrders(criteria: string) {
-  const query = `SELECT * FROM Orders WHERE ((orderNumber LIKE '%${criteria}%' OR productName LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY createdAt`;
-  return models.sequelize.query(query);
+  const searchClause = `orderNumber LIKE :criteria OR productName LIKE :criteria`;
+  const sql = `SELECT * FROM Orders WHERE ((${searchClause}) AND deletedAt IS NULL) ORDER BY createdAt`;
+  return models.sequelize.query(sql, { replacements: { criteria: `%${criteria}%` } });
 }
 
 function localizeOrders(req: Request, orders: any[]): any[] {
@@ -17,7 +18,7 @@ function localizeOrders(req: Request, orders: any[]): any[] {
 }
 
 module.exports = [
-  query('order').optional(),
+  query('order').optional().isString().trim(),
   (req: Request, res: Response, next: NextFunction) => {
     const criteria = getCriteria(req.query);
 
