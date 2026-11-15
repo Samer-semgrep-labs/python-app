@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Start Semgrep File Watcher",
+      "trigger": "SessionStart",
+      "description": "Starts a background fswatch watcher that runs Semgrep on any source file change and logs results",
+      "action": {
+        "type": "command",
+        "command": "pkill -f semgrep-watcher.sh 2>/dev/null; nohup /Users/samerakkoub/semgrep/demos/github/python-app/.kiro/hooks/semgrep-watcher.sh >> /Users/samerakkoub/semgrep/demos/github/python-app/.kiro/hooks/semgrep-watcher.log 2>&1 &",
+        "timeout": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Semgrep Scan on File Save",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(py|ts|js|java|go|rb|cs|cpp|c|php)$",
+      "action": {
+        "type": "command",
+        "command": "python3 -c \"\nimport json, sys, subprocess\nctx = json.load(sys.stdin)\nfile_path = ctx.get('file_path', '')\nif not file_path:\n    sys.exit(0)\nresult = subprocess.run(['/opt/homebrew/bin/semgrep', 'scan', '--config=auto', '--json', file_path], capture_output=True, text=True)\ntry:\n    data = json.loads(result.stdout)\nexcept Exception:\n    sys.exit(0)\nresults = data.get('results', [])\nif not results:\n    print(f'Semgrep: no findings in {file_path}')\n    sys.exit(0)\nfrom collections import defaultdict\nby_sev = defaultdict(list)\nfor r in results:\n    sev = r['extra']['severity']\n    rule = r['check_id'].split('.')[-1]\n    line = r['start']['line']\n    by_sev[sev].append(f'  L{line}: {rule}')\nprint(f'Semgrep: {len(results)} finding(s) in {file_path}')\nfor sev in ['CRITICAL', 'ERROR', 'WARNING', 'INFO']:\n    if sev in by_sev:\n        print(f'[{sev}]')\n        for msg in by_sev[sev]: print(msg)\n\"",
+        "timeout": 60
+      }
+    }
+  ]
+}

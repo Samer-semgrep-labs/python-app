@@ -115,6 +115,9 @@ def pnf(e):
 
     return render_template_string(template, dir = dir, help = help, locals = locals),404
 
+def normalize_identifier(identifier):
+    return str(identifier).strip().lower()
+
 def has_no_empty_params(rule):
     default = rule.defaults if rule.defaults is not None else ()
     arguments = rule.arguments if rule.arguments is not None else ()
@@ -281,6 +284,31 @@ def search_customer():
                         </html>
                         ''' % str(e)
                     return render_template_string(template, dir=dir, help=help, locals=locals), 404
+
+
+@app.route('/inventory/lookup', methods = ['GET'])
+def inventory_lookup():
+    token = request.headers.get('Authorization')
+    if not token:
+        return jsonify({'Error': 'Not Authenticated!'}),403
+    else:
+        if not verify_jwt(token):
+            return jsonify({'Error': 'Invalid Token'}),403
+        else:
+            identifier = request.args.get('id') or request.args.get('sku')
+            if identifier:
+                lookup_id = normalize_identifier(identifier)
+                str_query = "SELECT id, first_name, last_name, email, username FROM customer WHERE id = '%s';" % lookup_id
+                lookup_query = db.engine.execute(str_query)
+                results = []
+                for result in lookup_query:
+                    results.append(list(result))
+                if results:
+                    return jsonify(results),200
+                else:
+                    return jsonify({'Error': 'No Customer Found'}),404
+            else:
+                return jsonify({'Error': 'Invalid Request'}),400
 
 
 @app.route("/xxe")
