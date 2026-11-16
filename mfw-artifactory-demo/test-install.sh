@@ -2,25 +2,30 @@
 # Try to pull each package in packages.txt from Artifactory through the MFW-shimmed pip3.
 # Uses `pip3 download --no-deps` so nothing is installed into any environment.
 #
-#   JFROG_URL=... JFROG_USER=... JFROG_TOKEN=... ./test-install.sh <repo-key>
+#   ./test-install.sh            # resolve from $JFROG_VIRTUAL_REPO (default from config.sh)
+#   ./test-install.sh <repo-key> # resolve from another repo
 #
-# <repo-key> is the repo pip should resolve from (usually the virtual repo).
+# BLOCKED = MFW refused the download. FAILED = something else went wrong (auth,
+# missing package, build error); the reason is printed.
 set -uo pipefail
-: "${JFROG_URL:?set JFROG_URL}" "${JFROG_USER:?set JFROG_USER}" "${JFROG_TOKEN:?set JFROG_TOKEN}"
-REPO="${1:?usage: $0 <repo-key>}"
 cd "$(dirname "$0")"
+. ./config.sh
+require_creds
+JFROG_VIRTUAL_REPO="${1:-$JFROG_VIRTUAL_REPO}"
+INDEX=$(virtual_index_url)
 
-host=${JFROG_URL#https://}; host=${host%/}
-user=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$JFROG_USER")
-INDEX="https://$user:$JFROG_TOKEN@$host/artifactory/api/pypi/$REPO/simple"
-
+echo "Index:            $JFROG_URL/artifactory/api/pypi/$JFROG_VIRTUAL_REPO/simple"
 echo "pip3 resolves to: $(command -v pip3)   (should be the MFW shim)"
 out=$(mktemp -d)
 sed -e 's/#.*//' -e '/^[[:space:]]*$/d' packages.txt | while read -r spec; do
-  if pip3 download --no-deps --no-cache-dir -q -d "$out" --index-url "$INDEX" "$spec" >/dev/null 2>&1; then
+  log=$(pip3 download --no-deps --no-cache-dir --disable-pip-version-check \
+        -d "$out" --index-url "$INDEX" "$spec" 2>&1)
+  if [ $? -eq 0 ]; then
     echo "ALLOWED  $spec"
+  elif echo "$log" | grep -q 'Blocked by the Semgrep malware firewall'; then
+    echo "BLOCKED  $spec   ($(echo "$log" | grep -o 'Known malicious package [^ ]*' | head -1))"
   else
-    echo "BLOCKED  $spec   (or failed — rerun without -q to see why)"
+    echo "FAILED   $spec   ($(echo "$log" | grep -E '^ERROR' | tail -1 | cut -c1-150))"
   fi
 done
 rm -rf "$out"
