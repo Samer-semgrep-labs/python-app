@@ -1,0 +1,16 @@
+# Packages uploaded to Artifactory for the MFW demo. One name==version per line.
+# Edit per customer, then run ./fetch-packages.sh. Keep pure-python wheels where
+# possible: old sdists fail to build on current Python, which looks like a block.
+#
+# MALICIOUS (MFW blocks this). Semgrep's demo fixture: matches a known-malware
+# rule but does not exfiltrate anything. Keep it first so `pip install -r` hits
+# the block immediately.
+semgrep-malware-demo-aws-cred-read==0.0.1
+#
+# VULNERABLE, not malicious (MFW allows these; CVEs are Semgrep Supply Chain's job).
+Jinja2==2.10       # CVE-2019-10906 sandbox escape
+urllib3==1.24.1    # CVE-2019-11324, CRLF injection
+requests==2.19.1   # CVE-2018-18074 credential leak on redirect
+Django==2.2        # multiple SQL injection CVEs
+PyJWT==1.7.1       # CVE-2022-29217 algorithm confusion
+sqlparse==0.4.1    # CVE-2021-32839 ReDoS
