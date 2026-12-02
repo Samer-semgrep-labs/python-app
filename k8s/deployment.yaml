@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: python-app
-          image: <+artifacts.primary.image>
+          image: {{.Values.image}}
           ports:
             - containerPort: 8080
